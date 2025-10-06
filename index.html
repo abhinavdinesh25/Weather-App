@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App - Glass Design</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Background gradient */
+    body {
+      background: linear-gradient(135deg, #74ABE2, #5563DE);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Glass effect */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+      border-radius: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .glass-card:hover {
+      transform: scale(1.02);
+    }
+
+    /* Input styling */
+    input {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+    }
+
+    input::placeholder {
+      color: #e5e5e5;
+    }
+
+    input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Weather icons / info fade in */
+    #weatherBox {
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glass-card p-6 w-11/12 sm:w-96 text-center text-white">
+    <h1 class="text-3xl font-bold mb-5 drop-shadow-lg">🌤 Weather App</h1>
+
+    <!-- Search bar -->
+    <div class="flex mb-4">
+      <input id="cityInput" type="text" placeholder="Enter city" class="flex-grow px-3 py-2 rounded-l-full">
+      <button id="searchBtn" class="bg-white text-blue-600 px-4 rounded-r-full font-semibold hover:bg-blue-50 transition">Search</button>
+    </div>
+
+    <div id="error" class="text-red-200 text-sm mb-2 hidden"></div>
+
+    <!-- Weather Info -->
+    <div id="weatherBox" class="hidden mt-4">
+      <h2 id="cityName" class="text-xl font-semibold mb-2"></h2>
+      <p id="temperature" class="text-5xl font-bold mb-1 drop-shadow-lg"></p>
+      <p id="description" class="capitalize mb-3 text-lg"></p>
+      <div class="flex justify-between text-sm px-2">
+        <p id="wind">💨 Wind: -- m/s</p>
+        <p id="humidity">💧 Humidity: --%</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const apiKey = '22456411d9608935911d812002dca512';
+
+  const cityInput = document.getElementById('cityInput');
+  const searchBtn = document.getElementById('searchBtn');
+  const errorBox = document.getElementById('error');
+  const weatherBox = document.getElementById('weatherBox');
+  const cityName = document.getElementById('cityName');
+  const temperature = document.getElementById('temperature');
+  const description = document.getElementById('description');
+  const wind = document.getElementById('wind');
+  const humidity = document.getElementById('humidity');
+
+  searchBtn.addEventListener('click', getWeather);
+  cityInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') getWeather();
+  });
+
+  function getWeather() {
+    const city = cityInput.value.trim();
+    if (!city) {
+      showError('⚠️ Please enter a city name');
+      return;
+    }
+
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    fetch(url)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('❌ City not found');
+        }
+        return response.json();
+      })
+      .then(data => showWeather(data))
+      .catch(err => showError(err.message));
+  }
+
+  function showWeather(data) {
+    errorBox.classList.add('hidden');
+    weatherBox.classList.remove('hidden');
+
+    cityName.textContent = `${data.name}, ${data.sys.country}`;
+    temperature.textContent = `${Math.round(data.main.temp)}°C`;
+    description.textContent = data.weather[0].description;
+    wind.textContent = `💨 Wind: ${data.wind.speed} m/s`;
+    humidity.textContent = `💧 Humidity: ${data.main.humidity}%`;
+  }
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.remove('hidden');
+    weatherBox.classList.add('hidden');
+  }
+</script>
+
+</body>
+</html>
